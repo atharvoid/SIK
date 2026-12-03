@@ -784,7 +784,7 @@ services:
             docker compose down
             docker rmi flask-docker-app 2>$null | Out-Null
         } else {
-            $clean = Read-Host "Remove container and image? (Y/n)"
+            $clean = Read-Host "Remove? (Y/n)"
             if ($clean -notmatch '^[nN]') {
                 docker compose down
                 docker rmi flask-docker-app 2>$null | Out-Null
