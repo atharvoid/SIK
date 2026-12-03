@@ -88,7 +88,7 @@ function Ensure-Tool {
 
     $shouldInstall = $AutoApprove
     if (-not $AutoApprove) {
-        $ans = Read-Host "Install $DisplayName now via winget ($WingetId)? (Y/n)"
+        $ans = Read-Host "Install $DisplayName? (Y/n)"
         if ($ans -notmatch '^[nN]') { $shouldInstall = $true }
     }
 
@@ -125,12 +125,12 @@ function Ensure-GitIdentity {
         if (-not $gitEmail) { git config --global user.email "dypiu@mail.com" }
     } else {
         if (-not $gitName) {
-            $inName = Read-Host "Enter Git user.name [Dypiu Student]"
+            $inName = Read-Host "Git name [Dypiu Student]"
             if (-not $inName) { $inName = "Dypiu Student" }
             git config --global user.name $inName
         }
         if (-not $gitEmail) {
-            $inEmail = Read-Host "Enter Git user.email [dypiu@mail.com]"
+            $inEmail = Read-Host "Git email [dypiu@mail.com]"
             if (-not $inEmail) { $inEmail = "dypiu@mail.com" }
             git config --global user.email $inEmail
         }
@@ -152,7 +152,7 @@ function Ensure-GitHubLogin {
         Write-Host "[WARN] Skipping interactive 'gh auth login' in -AutoApprove mode." -ForegroundColor Yellow
         return $false
     }
-    $ans = Read-Host "Run 'gh auth login' now? (Y/n)"
+    $ans = Read-Host "GitHub login? (Y/n)"
     if ($ans -notmatch '^[nN]') {
         gh auth login
         return ($LASTEXITCODE -eq 0)
@@ -179,7 +179,7 @@ function Ensure-AwsLogin {
     Write-Host "  [1] Browser Login (aws login) - opens AWS Console in browser (Recommended)"
     Write-Host "  [2] Access Key Login (aws configure) - enter Access Key ID & Secret Key"
     Write-Host "  [0] Cancel"
-    $choice = Read-Host "Select [1/2/0] (default 1)"
+    $choice = Read-Host "Choice [1/2/0] (default 1)"
     if (-not $choice) { $choice = "1" }
 
     if ($choice -eq "1") {
@@ -530,13 +530,13 @@ function Run-Lab4-TerraformEC2 {
             if ($AutoApprove) {
                 $keyName = $defaultKey
             } else {
-                $inputKey = Read-Host "Enter EC2 Key Pair name (press Enter for '$defaultKey')"
+                $inputKey = Read-Host "EC2 key [$defaultKey]"
                 $keyName = if ($inputKey) { $inputKey } else { $defaultKey }
             }
         } else {
             $keyName = "cad-lab-key"
             if (-not $AutoApprove) {
-                $inputKey = Read-Host "No EC2 Key Pairs found in ${awsRegion}. Enter a name to auto-create one (press Enter for 'cad-lab-key')"
+                $inputKey = Read-Host "Create EC2 key [cad-lab-key]"
                 if ($inputKey) { $keyName = $inputKey }
             }
         }
@@ -784,7 +784,7 @@ services:
             docker compose down
             docker rmi flask-docker-app 2>$null | Out-Null
         } else {
-            $clean = Read-Host "Stop & remove Compose container and test image now? (Y/n)"
+            $clean = Read-Host "Remove container and image? (Y/n)"
             if ($clean -notmatch '^[nN]') {
                 docker compose down
                 docker rmi flask-docker-app 2>$null | Out-Null
@@ -826,7 +826,7 @@ while ($true) {
     Write-Host "  [5] Containerize Flask App with Docker & Docker Compose"
     Write-Host "  [0] Exit"
     Write-Host ""
-    $sel = Read-Host "Enter Lab Number (1-5 or 0)"
+    $sel = Read-Host "Lab [1-5/0]"
 
     if ($sel -eq "0" -or $sel -match '^[qQ]$') {
         Write-Host "Goodbye!" -ForegroundColor Cyan
