@@ -19,9 +19,6 @@ $ErrorActionPreference = "Continue"
 
 function Write-Banner {
     Clear-Host
-    Write-Host "============================================================" -ForegroundColor Cyan
-    Write-Host "       CAD LAB AUTOMATOR (Windows PowerShell) - CLC4001P    " -ForegroundColor Cyan
-    Write-Host "============================================================" -ForegroundColor Cyan
     Write-Host " Workspace   : $WorkDir" -ForegroundColor DarkCyan
     Write-Host "============================================================" -ForegroundColor Cyan
     Write-Host ""
