@@ -22,11 +22,6 @@ function Write-Banner {
     Write-Host "============================================================" -ForegroundColor Cyan
     Write-Host "       CAD LAB AUTOMATOR (Windows PowerShell) - CLC4001P    " -ForegroundColor Cyan
     Write-Host "============================================================" -ForegroundColor Cyan
-    if ($GitHubRepoUrl) {
-        Write-Host " Source Mode : GitHub Repo ($GitHubRepoUrl)" -ForegroundColor DarkCyan
-    } else {
-        Write-Host " Source Mode : Built-in Lab Templates (Local / Offline Ready)" -ForegroundColor DarkCyan
-    }
     Write-Host " Workspace   : $WorkDir" -ForegroundColor DarkCyan
     Write-Host "============================================================" -ForegroundColor Cyan
     Write-Host ""
@@ -848,5 +843,4 @@ while ($true) {
     }
 
     Write-Host ""
-    Read-Host "Press Enter to return to the menu" | Out-Null
 }
