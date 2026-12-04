@@ -339,36 +339,34 @@ function Run-Lab2-AutomatedCI {
     if (Test-Path $labDir) { Remove-Item $labDir -Recurse -Force }
     Ensure-Dir $labDir
 
-    git init --bare $originBare | Out-Null
-    git init --bare $gitlabBare | Out-Null
+    git init --bare $originBare
+    git init --bare $gitlabBare
     git clone $originBare $repoDir
 
     Push-Location $repoDir
     try {
-        Write-Host "[1/6] Setting up main & development branches..." -ForegroundColor Cyan
+
         git checkout -b main 2>$null
         Write-Utf8NoBom "README.md" "# devops_cad_lab2"
         git add README.md
-        git commit -m "Initial commit" | Out-Null
+        git commit -m "Initial commit"
         git push -u origin main
 
         git checkout -b development
         Write-Utf8NoBom "index.html" "<h1>DevOps CAD Lab 2</h1>"
         git add index.html
-        git commit -m "Add initial HTML page" | Out-Null
+        git commit -m "Add initial HTML page"
         git push -u origin development
 
-        Write-Host "[2/6] Feature branch 'feature/about-page' -> PR merge into development..." -ForegroundColor Cyan
         git checkout -b feature/about-page
         Write-Utf8NoBom "about.html" "<h1>About Page</h1>"
         git add about.html
-        git commit -m "Add about page" | Out-Null
+        git commit -m "Add about page"
         git push -u origin feature/about-page
         git checkout development
         git merge --no-ff feature/about-page -m "Merge pull request #1 from feature/about-page"
         git push origin development
 
-        Write-Host "[3/6] Creating .github/workflows/ci.yml (GitHub Actions)..." -ForegroundColor Cyan
         Ensure-Dir ".github/workflows"
         $ghCi = @"
 name: DevOps CI
@@ -394,19 +392,17 @@ jobs:
 "@
         Write-Utf8NoBom ".github/workflows/ci.yml" $ghCi
         git add ".github/workflows/ci.yml"
-        git commit -m "Add GitHub Actions CI" | Out-Null
+        git commit -m "Add GitHub Actions CI"
         git push origin development
 
-        Write-Host "[4/6] Adding dual remote 'gitlab' & pushing development..." -ForegroundColor Cyan
         git remote add gitlab $gitlabBare
         git remote -v
         git push -u gitlab development
 
-        Write-Host "[5/6] Creating feature/gitlab-page & .gitlab-ci.yml..." -ForegroundColor Cyan
         git checkout -b feature/gitlab-page
         Write-Utf8NoBom "gitlab.html" "<h1>GitLab Page</h1>"
         git add gitlab.html
-        git commit -m "Add GitLab page" | Out-Null
+        git commit -m "Add GitLab page"
         git push -u gitlab feature/gitlab-page
 
         git checkout development
@@ -425,20 +421,15 @@ test_application:
 "@
         Write-Utf8NoBom ".gitlab-ci.yml" $glCi
         git add ".gitlab-ci.yml"
-        git commit -m "Add GitLab CI pipeline" | Out-Null
+        git commit -m "Add GitLab CI pipeline"
         git push gitlab development
 
-        Write-Host "[6/6] Running local CI verification checks..." -ForegroundColor Cyan
         if (Test-Path "index.html") {
             Write-Host "      [CI CHECK PASSED] index.html exists!" -ForegroundColor Green
             Write-Host "      [CI CHECK PASSED] .github/workflows/ci.yml & .gitlab-ci.yml generated!" -ForegroundColor Green
         } else {
             Write-Host "      [CI CHECK FAILED] index.html missing!" -ForegroundColor Red
         }
-
-        Write-Host "`n--- LAB 2 FINAL RESULT ---" -ForegroundColor Green
-        git remote -v
-        git log --oneline -n 8
     }
     finally {
         Pop-Location
