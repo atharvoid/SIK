@@ -835,6 +835,7 @@ while ($true) {
 
     if ($sel -match '^[1-5]$') {
         Invoke-LabByNumber -Choice ([int]$sel)
+        Read-Host "Enter for menu" | Out-Null
     } else {
         Write-Host "[!] Please enter a valid number between 1 and 5." -ForegroundColor Red
     }
