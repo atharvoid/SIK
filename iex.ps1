@@ -316,7 +316,6 @@ function Run-Lab1-GitWorkflow {
         git branch -d feature/login
         git push origin --delete feature/login
 
-        Write-Host "`n--- LAB 1 FINAL RESULT (git log & branches) ---" -ForegroundColor Green
         git log --oneline --graph --all
         git branch -a
     }
@@ -430,6 +429,8 @@ test_application:
         } else {
             Write-Host "      [CI CHECK FAILED] index.html missing!" -ForegroundColor Red
         }
+        git status --short --branch
+        git log --oneline -n 8
     }
     finally {
         Pop-Location
@@ -666,7 +667,6 @@ output "public_ip"   { value = aws_instance.ubuntu_server.public_ip }
         }
         if ($LASTEXITCODE -ne 0) { return }
 
-        Write-Host "`n--- TERRAFORM OUTPUTS ---" -ForegroundColor Green
         terraform output
 
         if ($AutoApprove) {
