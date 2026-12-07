@@ -58,8 +58,11 @@ try {
         $statusPath = Join-Path $runDir 'status.txt'
         $deadline = (Get-Date).AddMinutes(25)
         do {
-            aws s3 cp "s3://$bucket/status.txt" $statusPath --only-show-errors 2>$null
-            if ($LASTEXITCODE -eq 0) { break }
+            $previousPreference = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            try { aws s3 cp "s3://$bucket/status.txt" $statusPath --only-show-errors 2>$null; $statusExit = $LASTEXITCODE }
+            finally { $ErrorActionPreference = $previousPreference }
+            if ($statusExit -eq 0) { break }
             Start-Sleep -Seconds 15
         } while ((Get-Date) -lt $deadline)
         if (-not (Test-Path $statusPath)) { throw 'Notebook execution timed out; check the SageMaker lifecycle logs.' }
@@ -81,9 +84,13 @@ try {
     if ($LASTEXITCODE -ne 0) {
         Write-Warning "Cleanup failed. Run terraform -chdir=`"$tfDir`" destroy and check AWS for running resources."
     } elseif ($Lab -ne 1) {
-        foreach ($suffix in @('LifecycleConfigOnStart','LifecycleConfigOnCreate','jupyter.log')) {
-            aws logs delete-log-stream --region $region --log-group-name '/aws/sagemaker/NotebookInstances' --log-stream-name "$runId/$suffix" 2>$null
-        }
+        $previousPreference = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        try {
+            foreach ($suffix in @('LifecycleConfigOnStart','LifecycleConfigOnCreate','jupyter.log')) {
+                aws logs delete-log-stream --region $region --log-group-name '/aws/sagemaker/NotebookInstances' --log-stream-name "$runId/$suffix" 2>$null
+            }
+        } finally { $ErrorActionPreference = $previousPreference }
     }
 }
 
