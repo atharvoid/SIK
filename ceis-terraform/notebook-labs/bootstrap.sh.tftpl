@@ -1,0 +1,31 @@
+#!/bin/bash
+set -e
+cat > /tmp/ceis-run.sh <<'RUN'
+#!/bin/bash
+set +e
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+export AWS_DEFAULT_REGION=${region}
+BUCKET=${bucket}
+mkdir -p /tmp/ceis/scripts /tmp/ceis/results
+aws s3 sync "s3://$BUCKET/scripts/" /tmp/ceis/scripts/ > /tmp/ceis/results/setup.log 2>&1
+python3 -m venv /tmp/ceis/venv >> /tmp/ceis/results/setup.log 2>&1
+/tmp/ceis/venv/bin/pip install --no-cache-dir --disable-pip-version-check numpy==2.0.2 pandas==2.3.3 scikit-learn==1.6.1 joblib==1.5.3 xgboost-cpu==2.1.4 boto3==1.42.97 sagemaker==2.257.8 >> /tmp/ceis/results/setup.log 2>&1
+setup_rc=$?
+if [ "$setup_rc" -ne 0 ]; then
+  echo "Dependency installation failed: $setup_rc" > /tmp/ceis/results/FAILED
+else
+  cd /tmp/ceis
+  for lab in ${labs}; do
+    CEIS_BUCKET="$BUCKET" /tmp/ceis/venv/bin/python "/tmp/ceis/scripts/lab$lab.py" > "/tmp/ceis/results/lab$lab.txt" 2>&1
+    rc=$?
+    echo "exit_code=$rc" >> "/tmp/ceis/results/lab$lab.txt"
+    if [ "$rc" -ne 0 ]; then touch /tmp/ceis/results/FAILED; fi
+  done
+fi
+aws s3 sync "s3://$BUCKET/lab4/" /tmp/ceis/results/lab4-artifacts/ >> /tmp/ceis/results/setup.log 2>&1
+aws s3 sync /tmp/ceis/results/ "s3://$BUCKET/results/"
+if [ -f /tmp/ceis/results/FAILED ]; then echo failed > /tmp/ceis/status; else echo success > /tmp/ceis/status; fi
+aws s3 cp /tmp/ceis/status "s3://$BUCKET/status.txt"
+RUN
+chmod +x /tmp/ceis-run.sh
+nohup /tmp/ceis-run.sh >/tmp/ceis-bootstrap.log 2>&1 </dev/null &
